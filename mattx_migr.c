@@ -32,6 +32,7 @@
 
 // twa resolver
 mattx_task_work_add_fn real_task_work_add = NULL;
+mattx_no_restart_fn real_do_no_restart_syscall = NULL;
 
 // network resolvers
 mattx_sys_bind_fn real_sys_bind = NULL;
@@ -107,6 +108,14 @@ static void mattx_resolve_hidden_symbols(void) {
         real_task_work_add = (mattx_task_work_add_fn)kp.addr;
         unregister_kprobe(&kp);
         // mattx_dbg("[MIGR] Hacker Magic: Resolved task_work_add at %p\n", real_task_work_add);
+    }
+
+    // 1b. do_no_restart_syscall (the neutral restart block an Awakening installs, see mattx_import.c)
+    memset(&kp, 0, sizeof(kp));
+    kp.symbol_name = "do_no_restart_syscall";
+    if (register_kprobe(&kp) == 0) {
+        real_do_no_restart_syscall = (mattx_no_restart_fn)kp.addr;
+        unregister_kprobe(&kp);
     }
 
     // 2. epoll_create1

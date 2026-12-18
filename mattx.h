@@ -2464,6 +2464,11 @@ u32 mattx_calc_local_load(void);
 typedef int (*mattx_task_work_add_fn)(struct task_struct *task, struct callback_head *twork, enum task_work_notify_mode mode);
 extern mattx_task_work_add_fn real_task_work_add;
 
+// do_no_restart_syscall(): not exported to modules, resolved like task_work_add. An Awakening sets it as the restart
+// block of every thread it overwrites (mattx_import.c, both directions).
+typedef long (*mattx_no_restart_fn)(struct restart_block *param);
+extern mattx_no_restart_fn real_do_no_restart_syscall;
+
 typedef long (*mattx_sys_epoll_create1_fn)(const struct pt_regs *regs);
 extern mattx_sys_epoll_create1_fn real_sys_epoll_create1;
 
